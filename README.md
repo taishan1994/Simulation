@@ -9,6 +9,31 @@
 - 粗扫 14 种拓扑和 12 档会话并发，再对候选做加密搜索。用不同的会话抽样和两个 600 秒窗口复核。
 - 单个请求同时满足 TTFT ≤ 10 秒和 TPOT ≤ 50 毫秒即达标。每个 300 秒半窗都要求至少 95% 的请求达标。可行配置按四个半窗中最低的达标请求吞吐排名。
 
+## 运行仿真
+
+以下命令适用于 Linux，使用 Python 3.12、`uv`、Rust 工具链和本机 C/C++ 编译工具。构建需要访问 GitHub、Python 包索引和 crates.io。运行在 CPU 上，只使用模型配置和 AISimulate 的算子级 `SOL` 估算。
+
+```bash
+cd simulation
+GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout --filter=blob:none \
+  https://github.com/ai-dynamo/aisimulate.git .upstream/aisimulate
+GIT_LFS_SKIP_SMUDGE=1 git -C .upstream/aisimulate checkout --detach \
+  94f5b57d93f0bb08d69c0f215e79e7f9d4ec4fc6
+git -C .upstream/aisimulate apply ../../patches/aisimulate-kimi-k31.patch
+
+uv venv --python 3.12 .upstream/venv
+uv pip install --python .upstream/venv/bin/python --editable .upstream/aisimulate/python/aisim pytest
+.upstream/venv/bin/python -m pytest -q test_k31_pd_search.py
+
+.upstream/venv/bin/python k31_vllm_closed_search.py --nodes 4
+.upstream/venv/bin/python k31_vllm_closed_search.py --nodes 4 --confirm-existing
+```
+
+输出写入 `simulation/results/`。第一条搜索命令生成完整网格结果，第二条生成 `k31-vllm-4node-closed-loop-confirmed.json` 和对应 CSV。可以通过 `--jobs` 调整 CPU 进程数。
+
+- [搜索入口](simulation/k31_vllm_closed_search.py)构建 P/D 网格、选择会话并发并按达标吞吐排名。[仿真核心](simulation/k31_pd_search.py)推进调度事件，[vLLM 耗时模型](simulation/k31_vllm_search.py)调用 AISimulate。[Kimi 适配补丁](simulation/patches/aisimulate-kimi-k31.patch)包含 Python 模型映射和 Rust DSA 算子改动。
+- 随仓库提供本次使用的 [TTFT 校准参数](simulation/results/k31-inferencex-vllm-ttft-refit.json)和 [c660 回放输入](simulation/data/agentx-c660.json.gz)。回放输入由 InferenceX 点位 `448208` 和 AgentX 前缀映射整理，保留相对时间戳、重新编号的会话和分支、输入输出长度及可复用前缀长度。
+
 ## 拓扑结果
 
 | 切分 | Decode 配置 | 最佳会话槽位 | 最差半窗达标吞吐 |

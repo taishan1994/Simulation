@@ -1,0 +1,205 @@
+{
+  "method": "Recorded replay-instance IDs and branches; inferred causal edges and lane assignment. Dispatch stops at the profiling boundary; in-flight work drains.",
+  "scope": "Recorded finite trees and inferred joins; no reconstruction of unrecorded future turns or client/network overhead.",
+  "vllm_prefill_priority": true,
+  "separate_prefill_slots": true,
+  "async_prefill_admission": false,
+  "prefill_calibration": {
+    "fit_point": "c264",
+    "fit_window_s": [
+      60,
+      1810
+    ],
+    "source": "https://inferencex.semianalysis.com/api/v1/trace-server-metrics?id=448207",
+    "measured_local_compute_tokens": 95868132,
+    "baseline_local_compute_tokens": 72214089,
+    "fitted_local_compute_tokens": 95868489,
+    "uncached_scale": 1.1716889858388904,
+    "prefix_basis": "source suffix length mapped onto the replay prompt when source length differs",
+    "prefill_time_scale": 0.84,
+    "timing_fit_subwindows_s": [
+      [
+        300,
+        420
+      ],
+      [
+        900,
+        1020
+      ],
+      [
+        1500,
+        1620
+      ]
+    ],
+    "timing_fit_scores": [
+      {
+        "scale": 0.78,
+        "mean_abs_log_p90_ttft_error": 0.41089002538972924
+      },
+      {
+        "scale": 0.84,
+        "mean_abs_log_p90_ttft_error": 0.38745364152641365
+      },
+      {
+        "scale": 0.87,
+        "mean_abs_log_p90_ttft_error": 0.48755027290922665
+      },
+      {
+        "scale": 0.9,
+        "mean_abs_log_p90_ttft_error": 0.5198046184730338
+      },
+      {
+        "scale": 0.93,
+        "mean_abs_log_p90_ttft_error": 0.6554498483877412
+      },
+      {
+        "scale": 0.96,
+        "mean_abs_log_p90_ttft_error": 0.6990983372874137
+      },
+      {
+        "scale": 1.0,
+        "mean_abs_log_p90_ttft_error": 0.8978463888675994
+      }
+    ]
+  },
+  "points": [
+    {
+      "point": "c264",
+      "dag": {
+        "session_limit": 264,
+        "observed_lanes": 264,
+        "recorded_trees": 507,
+        "recycled_lanes": 243,
+        "dispatch_edges": 3251,
+        "completion_edges": 31409,
+        "simulated_peak_lanes": 264,
+        "simulated_trees_with_dispatches": 505,
+        "dispatched_requests_including_warmup": 31764
+      },
+      "measurement_start_s": 1810,
+      "measurement_s": 1750,
+      "measured": {
+        "requests_launched": 15409,
+        "requests_completed": 15417,
+        "launched_cohort_completed_before_end": 15281,
+        "requests_per_s": 8.809714285714286,
+        "total_tokens_per_s_per_gpu": 33093.68657142857,
+        "output_tokens_per_s": 9004.345714285715,
+        "cohort_p90_ttft_s": 4.4855432362,
+        "cohort_p90_e2e_s": 35.419996569600166,
+        "cohort_p90_tpot_ms": 14.172334836317757
+      },
+      "old_open_loop": {
+        "requests_launched": 15409,
+        "requests_completed": 15409,
+        "launched_cohort_completed_before_end": 15274,
+        "requests_per_s": 8.805142857142856,
+        "total_tokens_per_s_per_gpu": 33076.663185714286,
+        "output_tokens_per_s": 9023.249714285714,
+        "cohort_p90_ttft_s": 3.1878221540413056,
+        "cohort_p90_e2e_s": 35.12815027267443,
+        "cohort_p90_tpot_ms": 14.10726830412322,
+        "uncached_tokens_per_s": 51366.756571428574,
+        "mean_requests_per_prefill_batch": 3.756963344721756,
+        "cohort_p90_admission_wait_s": 0.9965242341751037,
+        "cohort_p90_after_transfer_first_token_s": 0.1996950597283103,
+        "decode_state_blocked": 0,
+        "decode_kv_blocked": 0,
+        "ttft_ratio_to_hardware": 0.7106880897534098,
+        "throughput_pct_error": -0.05143997988117377
+      },
+      "closed_loop": {
+        "requests_launched": 15446,
+        "requests_completed": 15503,
+        "launched_cohort_completed_before_end": 15380,
+        "requests_per_s": 8.858857142857143,
+        "total_tokens_per_s_per_gpu": 33172.47971428571,
+        "output_tokens_per_s": 9115.78,
+        "cohort_p90_ttft_s": 2.973293535941366,
+        "cohort_p90_e2e_s": 34.31959206293163,
+        "cohort_p90_tpot_ms": 14.258712492808087,
+        "cohort_p90_admission_wait_s": 1.4236421873692962,
+        "cohort_p90_prefill_execution_s": 1.1974355131869743,
+        "cohort_p90_handoff_s": 0.1265938135468332,
+        "cohort_p90_decode_first_token_s": 0.1996019772791442,
+        "blocked_admission_attempts": {
+          "prefill_pool": 13875,
+          "decode_state": 0,
+          "decode_kv": 0
+        },
+        "prefill_peak_state_slots": 32,
+        "prefill_peak_kv_pages": 23702,
+        "mean_requests_per_prefill_batch": 2.8033242347436147
+      }
+    },
+    {
+      "point": "c660",
+      "dag": {
+        "session_limit": 660,
+        "observed_lanes": 660,
+        "recorded_trees": 1189,
+        "recycled_lanes": 529,
+        "dispatch_edges": 8228,
+        "completion_edges": 69534,
+        "simulated_peak_lanes": 660,
+        "simulated_trees_with_dispatches": 1189,
+        "dispatched_requests_including_warmup": 70243
+      },
+      "measurement_start_s": 60,
+      "measurement_s": 3500,
+      "measured": {
+        "requests_launched": 69687,
+        "requests_completed": 69403,
+        "launched_cohort_completed_before_end": 69291,
+        "requests_per_s": 19.829428571428572,
+        "total_tokens_per_s_per_gpu": 37109.59138492063,
+        "output_tokens_per_s": 19623.007142857143,
+        "cohort_p90_ttft_s": 8.8975353228,
+        "cohort_p90_e2e_s": 44.97325726720002,
+        "cohort_p90_tpot_ms": 18.891519324737075
+      },
+      "old_open_loop": {
+        "requests_launched": 69687,
+        "requests_completed": 66578,
+        "launched_cohort_completed_before_end": 66445,
+        "requests_per_s": 19.022285714285715,
+        "total_tokens_per_s_per_gpu": 35455.053428571424,
+        "output_tokens_per_s": 18700.12485714286,
+        "cohort_p90_ttft_s": 177.7659126938579,
+        "cohort_p90_e2e_s": 195.5043958068056,
+        "cohort_p90_tpot_ms": 16.30501461101604,
+        "uncached_tokens_per_s": 117165.43228571428,
+        "mean_requests_per_prefill_batch": 5.17075900664568,
+        "cohort_p90_admission_wait_s": 173.37449359634238,
+        "cohort_p90_after_transfer_first_token_s": 0.2201944631271545,
+        "decode_state_blocked": 0,
+        "decode_kv_blocked": 0,
+        "ttft_ratio_to_hardware": 19.979230904352967,
+        "throughput_pct_error": -4.458518389996414
+      },
+      "closed_loop": {
+        "requests_launched": 69428,
+        "requests_completed": 69411,
+        "launched_cohort_completed_before_end": 69297,
+        "requests_per_s": 19.831714285714284,
+        "total_tokens_per_s_per_gpu": 37215.33645634921,
+        "output_tokens_per_s": 19705.177142857145,
+        "cohort_p90_ttft_s": 11.148790019795435,
+        "cohort_p90_e2e_s": 42.60149096524873,
+        "cohort_p90_tpot_ms": 16.66753421323486,
+        "cohort_p90_admission_wait_s": 9.62832529630257,
+        "cohort_p90_prefill_execution_s": 1.5702830743733331,
+        "cohort_p90_handoff_s": 0.14202789649111766,
+        "cohort_p90_decode_first_token_s": 0.22496305216641305,
+        "blocked_admission_attempts": {
+          "prefill_pool": 161908,
+          "decode_state": 0,
+          "decode_kv": 0
+        },
+        "prefill_peak_state_slots": 32,
+        "prefill_peak_kv_pages": 25491,
+        "mean_requests_per_prefill_batch": 4.162523843586075
+      }
+    }
+  ]
+}
