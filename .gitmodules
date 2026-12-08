@@ -1,0 +1,3 @@
+[submodule "aisimulate"]
+	path = simulation/aisimulate
+	url = https://github.com/ai-dynamo/aisimulate.git

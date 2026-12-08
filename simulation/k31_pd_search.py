@@ -16,7 +16,9 @@ from statistics import median
 
 ROOT = Path(__file__).resolve().parent
 UPSTREAM = ROOT / ".upstream"
-SOURCE = UPSTREAM / "aisimulate/python/aisim/src"
+SOURCE = ROOT / "aisimulate/python/aisim/src"
+if not (SOURCE / "aisim_core").is_dir():
+    SOURCE = UPSTREAM / "aisimulate/python/aisim/src"
 MODEL_CONFIG = ROOT / "data/kimi-k31-checkpoint"
 sys.path.insert(0, str(SOURCE))
 

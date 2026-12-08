@@ -1,8 +1,47 @@
-# Kimi K3.1 Pro 在 4 台 B300 上的 P/D 分离仿真
+# Kimi K3.1 Pro 在 B300 上的 AgentX 推理仿真
 
-在 4 台、每台 8 张 B300 的固定预算下，搜索 vLLM Prefill/Decode 分离部署的机器分配、并行配置和会话并发。按两个复核窗口的最差半窗达标吞吐排名，**2 台 Prefill + 2 台 Decode、304 个活跃会话槽位**取得本轮最高分，达到 **9.44 达标请求/秒**。
+使用固定版本的 AISimulate 算子级模型与闭环 AgentX 回放，在 CPU 上估算 Kimi K3.1 Pro 的吞吐、交互速度和 SLA 边界。
 
-## 仿真方法
+## 最新结果 · 平均 TTFT 和平均 TPOT
+
+每个点回放两段 900 秒窗口，分别使用种子 20261128 和 20261129。每个窗口都要求成功请求的平均 TTFT ≤ 10 秒、平均 TPOT ≤ 50 毫秒。表中的吞吐是两个窗口的平均值，最大并发和 Pareto 拐点均基于已扫点。
+
+| 机器 | 拓扑 | 最高双窗达标并发 | 下一档超线的平均 TTFT | 最高达标点输出（tok/s/GPU） | Pareto 拐点 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 4 台 32 卡 | 2P2D（T05） | **C363** | C364，10.165 s | 323.10 | C240 |
+| 2 台 16 卡 | 1P1D | **C165** | C166，10.025 s | 302.68 | C112 |
+| 2 台 16 卡 | 两个独立 TP8 | **C183** | C184，10.013 s | 275.51 | C162 |
+
+四机橙线实测 **C373 达标、C374 超线**。同在 C373，2P2D 的两个仿真窗口平均 TTFT 为 12.37 和 9.54 秒，实测为 9.80 秒。仿真吞吐约 319 tok/s/GPU，实测约 235 tok/s/GPU。两台双 TP8 实测 **C111 达标、C112 超线**。C111 仿真和实测分别为 215.18 和 138.46 tok/s/GPU，平均 TTFT 分别是 0.54–0.61 秒和 9.694 秒。表中的并发用于比较模型下的部署方案，部署容量以实测为依据。
+
+### 四机 2P2D
+
+![四机 2P2D 仿真与实测吞吐对比](assets/agentx-4node-mean-sla.png)
+
+[50 个仿真点及可匹配的橙线实测](simulation/results/agentx-4node-mean-sla.csv) · [逐窗口仿真明细](simulation/results/agentx-4node-mean-windows.csv)
+
+### 两机 1P1D 与双 TP8
+
+![两机 1P1D 仿真与双 TP8 实测](assets/agentx-2node-mean-sla.png)
+
+[两种拓扑各 56 个仿真点](simulation/results/agentx-2node-mean-sla.csv) · [逐窗口仿真明细](simulation/results/agentx-2node-mean-windows.csv) · [双 TP8 实测点](simulation/results/agentx-2node-dual-tp8-measured.csv)
+
+图的纵轴为总输出吞吐除以 GPU 数。横轴为每条请求端到端耗时除以输出 token 数，取 P90 后求倒数。Pareto 拐点在达标点的归一化前沿上用端点连线求得。两机图按实测对比需求展示 1P1D 仿真和双 TP8 实测，两种拓扑的仿真数据都在 CSV 中。
+
+四机 2P2D 与两机 1P1D 都沿用 T05 的 TP8/DCP8/EP8、DSpark 4、每轮平均产出 3.46 token 和 75 GB/s 的 P→D 链路假设。双 TP8 按回放会话分配到两个副本，副本内的 Prefill 和 Decode 共享批量 token 预算和 KV 池，混合批次由 AISimulate 估时。三种拓扑沿用历史 c264 校准，仿真回放的会话、缓存和调度行为与实测有差异。
+
+### 复跑均值 SLA 边界
+
+先按下文安装固定版本的 AISimulate。然后在 `simulation/` 下运行。将 `--levels` 替换为归档 CSV 中的并发列表可以复跑扫描。复跑结果写入 `.upstream/`，方便与归档文件比对。
+
+```bash
+.upstream/venv/bin/python k31_agentx_mean_4node.py \
+  --jobs 4 --levels 240 363 364 373 374 --output .upstream/4node-mean.csv
+.upstream/venv/bin/python k31_agentx_mean_2node.py \
+  --jobs 4 --levels 111 112 165 166 183 184 --output .upstream/2node-mean.csv
+```
+
+## 四机历史拓扑搜索
 
 - 单步耗时由适配了 Kimi K3.1 Pro 的 AISimulate 算子级模型估算。Python 离散事件模拟器按 vLLM 配置模拟请求排队、Prefill 批处理、P/D 状态交接和 Decode 缓存准入。
 - 使用 InferenceX 的 AgentX 轨迹做闭环回放，沿用此前基于 `c264` 得到的缓存及 Prefill 耗时校准参数。后续请求的发送时间随仿真中的前序请求推进。
@@ -11,18 +50,20 @@
 
 ## 运行仿真
 
+仓库的 [AISimulate 子模块](simulation/aisimulate) 固定到 `94f5b57d93f0bb08d69c0f215e79e7f9d4ec4fc6`。Git for Windows 可用 `git -c core.longpaths=true submodule update --init simulation/aisimulate` 初始化长路径。
+
 以下命令适用于 Linux，使用 Python 3.12、`uv`、Rust 工具链和本机 C/C++ 编译工具。构建需要访问 GitHub、Python 包索引和 crates.io。运行在 CPU 上，只使用模型配置和 AISimulate 的算子级 `SOL` 估算。
 
 ```bash
+# 在仓库根目录初始化固定版 AISimulate 子模块
+GIT_LFS_SKIP_SMUDGE=1 git submodule update --init simulation/aisimulate
 cd simulation
-GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout --filter=blob:none \
-  https://github.com/ai-dynamo/aisimulate.git .upstream/aisimulate
-GIT_LFS_SKIP_SMUDGE=1 git -C .upstream/aisimulate checkout --detach \
-  94f5b57d93f0bb08d69c0f215e79e7f9d4ec4fc6
-git -C .upstream/aisimulate apply ../../patches/aisimulate-kimi-k31.patch
+
+# 仅第一次构建需要应用 Kimi 适配补丁
+git -C aisimulate apply ../patches/aisimulate-kimi-k31.patch
 
 uv venv --python 3.12 .upstream/venv
-uv pip install --python .upstream/venv/bin/python --editable .upstream/aisimulate/python/aisim pytest
+uv pip install --python .upstream/venv/bin/python --editable ./aisimulate/python/aisim pytest
 .upstream/venv/bin/python -m pytest -q test_k31_pd_search.py
 
 .upstream/venv/bin/python k31_vllm_closed_search.py --nodes 4
@@ -34,7 +75,7 @@ uv pip install --python .upstream/venv/bin/python --editable .upstream/aisimulat
 - [搜索入口](simulation/k31_vllm_closed_search.py)构建 P/D 网格、选择会话并发并按达标吞吐排名。[仿真核心](simulation/k31_pd_search.py)推进调度事件，[vLLM 耗时模型](simulation/k31_vllm_search.py)调用 AISimulate。[Kimi 适配补丁](simulation/patches/aisimulate-kimi-k31.patch)包含 Python 模型映射和 Rust DSA 算子改动。
 - 随仓库提供本次使用的 [TTFT 校准参数](simulation/results/k31-inferencex-vllm-ttft-refit.json)和 [c660 回放输入](simulation/data/agentx-c660.json.gz)。回放输入由 InferenceX 点位 `448208` 和 AgentX 前缀映射整理，保留相对时间戳、重新编号的会话和分支、输入输出长度及可复用前缀长度。
 
-## 拓扑结果
+### 历史拓扑结果
 
 | 切分 | Decode 配置 | 最佳会话槽位 | 最差半窗达标吞吐 |
 |---|---|---:|---:|
@@ -47,7 +88,7 @@ uv pip install --python .upstream/venv/bin/python --editable .upstream/aisimulat
 
 ![14 种 P/D 拓扑的达标吞吐，以及 T05 随会话并发变化的吞吐和 TTFT](assets/4node-throughput.png)
 
-## T05 的吞吐与延迟
+### 历史 T05 的吞吐与延迟
 
 | 304 个会话槽位下的指标 | 窗口一 | 窗口二 |
 |---|---:|---:|
