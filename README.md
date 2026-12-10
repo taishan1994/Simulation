@@ -22,11 +22,17 @@
 
 ### 两机 1P1D 与双 TP8
 
-![两机 1P1D 仿真与双 TP8 实测](assets/agentx-2node-mean-sla.png)
+![两机 1P1D 仿真、1P1D 实测与双 TP8 实测](assets/agentx-2node-mean-sla.png)
 
-[两种拓扑各 56 个仿真点](simulation/results/agentx-2node-mean-sla.csv) · [逐窗口仿真明细](simulation/results/agentx-2node-mean-windows.csv) · [双 TP8 实测点](simulation/results/agentx-2node-dual-tp8-measured.csv)
+12 月 9 日的 1P1D 实测使用 C640 文本配方，seed 42，每个点正式窗口 900 秒。九次回放覆盖六档并发。
 
-图的纵轴为总输出吞吐除以 GPU 数。横轴为每条请求端到端耗时除以输出 token 数，取 P90 后求倒数。Pareto 拐点在达标点的归一化前沿上用端点连线求得。两机图按实测对比需求展示 1P1D 仿真和双 TP8 实测，两种拓扑的仿真数据都在 CSV 中。
+- **C165 达标**。平均 TTFT 8.87 秒，平均 TPOT 18.30 毫秒，输出 225.92 tok/s/GPU。同并发的仿真输出为 302.68 tok/s/GPU，高约 34%。
+- **C167 两次达标、两次超线**。平均 TTFT 为 9.75–10.14 秒。C168 和 C170 都因平均 TTFT 超过 10 秒而超线。
+- 紫色虚线连接各档的中位数，C167 的四次测试各自用圆点或叉号标记，保留均值 SLA 的逐次判定。
+
+[1P1D 九次实测明细](simulation/results/agentx-2node-1p1d-measured.csv) · [双 TP8 实测点](simulation/results/agentx-2node-dual-tp8-measured.csv) · [两种拓扑各 56 个仿真点](simulation/results/agentx-2node-mean-sla.csv) · [逐窗口仿真明细](simulation/results/agentx-2node-mean-windows.csv)
+
+图的纵轴为总输出吞吐除以 GPU 数。横轴为每条请求端到端耗时除以输出 token 数，取 P90 后求倒数。Pareto 拐点在达标点的归一化前沿上用端点连线求得。两机图展示 1P1D 仿真、1P1D 实测和双 TP8 实测，双 TP8 仿真数据见 CSV。
 
 四机 2P2D 与两机 1P1D 都沿用 T05 的 TP8/DCP8/EP8、DSpark 4、每轮平均产出 3.46 token 和 75 GB/s 的 P→D 链路假设。双 TP8 按回放会话分配到两个副本，副本内的 Prefill 和 Decode 共享批量 token 预算和 KV 池，混合批次由 AISimulate 估时。三种拓扑沿用历史 c264 校准，仿真回放的会话、缓存和调度行为与实测有差异。
 
