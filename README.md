@@ -1,5 +1,49 @@
 # GPU 推理性能建模与仿真
 
+## L0–L4 理论计算原则
+
+从硬件参数和算子形状出发，逐层计算单步延迟与部署吞吐。每次分析应记录精度、并行策略、输入与输出长度、活跃 batch 和缓存状态，并标明用到的规格值、实测值和假设。
+
+### L0 · 硬件参数与测试基线
+
+确认 GPU 型号、显存容量、各精度的**稠密**峰值算力、HBM 带宽、频率与功耗配置，以及 NVLink、PCIe、IB/RoCE 的实际拓扑和协商速率。用相应形状的 GEMM、显存读写和集合通信基准测量有效算力、带宽和启动延迟。物理下界使用规格峰值，可达性能估算使用同工况的有效值，并注明单向或双向、单卡或整机等计量口径。
+
+### L1 · 单算子 Roofline
+
+给定 shape 和数据类型，理想算子耗时取计算和 HBM 读写耗时的较大值。
+
+$$
+T_{\mathrm{op}} = \max\!\left(\frac{\mathrm{FLOPs}}{P_{\mathrm{peak}}},\frac{\mathrm{HBM\ bytes}}{BW_{\mathrm{HBM}}}\right)
+$$
+
+算术强度 $\mathrm{FLOPs}/\mathrm{HBM\ bytes}$ 与拐点 $P_{\mathrm{peak}}/BW_{\mathrm{HBM}}$ 比较，可判断当前形状偏向算力瓶颈还是带宽瓶颈。访存量按融合后的实际读写估计。以 FlashAttention 为例，分块 Softmax 的中间矩阵留在片上，估算需计入 Q/K/V、输出以及实现需要的统计量和可能重复读取的 K/V。
+
+### L2 · 单卡计算图与显存容量
+
+按模型实际算子依赖累加关键路径，分别计算 Prefill、Decode 的形状、读写量和每步处理的 token 数。Prefill 的大矩阵乘通常更受算力影响。Decode 的小批次通常更受权重和历史 KV 读带宽影响。MoE 的权重读量取决于整个 batch 触达的专家数及权重复用。预测投机解码时，草稿与验证耗时、每轮净推进的 token 数需要分别建模。
+
+$$
+M_{\mathrm{weights}} + M_{\mathrm{KV/state}}(B,S) + M_{\mathrm{activations}} + M_{\mathrm{workspace}} \le M_{\mathrm{usable\ HBM}}
+$$
+
+容量约束使用实际驻留的权重、KV 或递归状态，并纳入缓存分块、工作区和预留空间。这个约束给出可容纳的 batch 范围。满足延迟目标的客户端并发还取决于请求负载和调度。
+
+### L3 · 单机多卡切分与通信
+
+按 TP、PP、DP、EP 或 SP 切分后，重新计算每张卡的算子形状和显存占用。集合通信按实际链路套用 $T_{\mathrm{comm}}=\alpha+V/BW_{\mathrm{eff}}$，其中 $\alpha$ 为启动延迟，$V$ 为同一计量口径下的传输量。
+
+- **TP**：按计算图统计 AllReduce、AllGather 或 ReduceScatter。$N$ 卡 Ring AllReduce 每卡的发送量为 $2(N-1)/N$ 乘以消息大小。
+- **PP**：计入 stage 间发送与接收。等长 stage 的简单流水线可以用 $m/(m+p-1)$ 估计气泡影响，其中 $m$ 为 micro-batch 数，$p$ 为 stage 数。
+- **EP**：计入 token 分发和聚合的 All-to-All，以及最忙 rank 的路由负载。理想计算可显式假设均衡路由。
+
+计算与通信的重叠由依赖决定。能完全重叠的部分取两者较大值，有强依赖的部分沿关键路径累加。
+
+### L4 · 多机拓扑与端到端吞吐
+
+将机内 NVLink/PCIe 与机间 IB/RoCE 分开建模。按 rank 到 GPU、节点和 NIC 的映射核算各级带宽、启动延迟与链路争用。跨机 AllReduce 可按实现拆成机内 ReduceScatter、机间 AllReduce、机内 AllGather。P/D 分离另外计入 KV 或递归状态交接，并在统一的请求或 token 口径下，以 Prefill、链路、Decode 三者中的最小容量估计稳态吞吐。
+
+从理论资源模型估算吞吐时，应单列峰值下界和包含有效带宽的估算。需要估计 TTFT、TPOT、SLA 并发时，再引入请求到达、长度、缓存复用、排队与调度模型，例如用 AgentX 做闭环回放。
+
 ## RTX PRO 6000 Blackwell SE 理论计算与实测
 
 | 项目 | 对照 | 产物 |
