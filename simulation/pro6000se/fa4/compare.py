@@ -68,6 +68,7 @@ def load_results():
             flops, traffic, q_tokens, kv_tokens = sol_work(c, phase)
             math = flops / BF16 * 1e6
             memory = traffic / BANDWIDTH * 1e6
+            sol = max(math, memory)
             baseline = observed[(phase, case_id)]
             assert c["dtype"] == "bfloat16"
             assert int(baseline["matched_clock_samples"]) == 5
@@ -79,9 +80,10 @@ def load_results():
                 q_heads=c["h"], kv_heads=c["hk"], head_dim=c["d"],
                 q_tokens=q_tokens, valid_kv_tokens=kv_tokens, flops=flops,
                 min_bytes=traffic, math_us=math, dram_us=memory,
-                sol_us=max(math, memory),
+                sol_us=sol,
                 sol_aisim_yaml_bw_us=max(math, traffic / AISIM_BANDWIDTH * 1e6),
                 pr3109_us=pr, r15_us=r15, speedup=pr / r15,
+                r15_of_theory_pct=100 * sol / r15,
             ))
     return results
 
@@ -93,9 +95,9 @@ def render(results):
         plt.rcParams["font.family"] = FontProperties(fname=font).get_name()
     else:
         plt.rcParams["font.family"] = ["Noto Sans CJK SC", "DejaVu Sans"]
-    fig, axes = plt.subplots(2, 1, figsize=(12.5, 8.3), sharex=True)
+    fig, axes = plt.subplots(2, 1, figsize=(13.4, 8.3), sharex=True)
     fig.patch.set_facecolor("#f5f7fb")
-    fig.subplots_adjust(left=.28, right=.88, top=.82, bottom=.12, hspace=.49)
+    fig.subplots_adjust(left=.26, right=.79, top=.82, bottom=.14, hspace=.49)
     fig.text(.05, .945, "FlashAttention 4 · PR #3109 对比 R15",
              fontsize=23, weight="bold", color="#14253e")
     fig.text(.05, .901, "RTX PRO 6000 Blackwell SE  /  BF16  /  同卡同频 2422 MHz",
@@ -127,15 +129,21 @@ def render(results):
         for key, title, color, marker, offset in series:
             ax.scatter([r[key] for r in rows], [i + offset for i in range(5)],
                        c=color, marker=marker, s=49, zorder=3, label=title)
-        for i, row in enumerate(rows):
-            ax.text(1.02, i, f"{row['speedup']:.2f}×", transform=ax.get_yaxis_transform(),
-                    va="center", color="#075c50", fontsize=11)
-        ax.text(1.02, 1.02, "R15 加速", transform=ax.transAxes, fontsize=10, color="#495975")
+        for x, header, column, fmt, suffix in (
+            (1.08, "R15 加速", "speedup", ".2f", "×"),
+            (1.26, "R15 / 理论性能", "r15_of_theory_pct", ".1f", "%"),
+        ):
+            ax.text(x, 1.02, header, transform=ax.transAxes, ha="center", fontsize=10, color="#495975")
+            for i, row in enumerate(rows):
+                ax.text(x, i, f"{row[column]:{fmt}}{suffix}", transform=ax.get_yaxis_transform(),
+                        ha="center", va="center", color="#075c50", fontsize=11)
     axes[1].set_xlabel("每次调用耗时（µs，对数坐标）", color="#495975", labelpad=12)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper right", bbox_to_anchor=(.88, .887),
                ncol=3, frameon=False, fontsize=10)
-    fig.text(.05, .035, "Paged tail = 1 条 32K + 其余 128 token。实测每方案 5 次取均值，计时前冲刷 L2。",
+    fig.text(.05, .054, "Paged tail = 1 条 32K + 其余 128 token。实测每方案 5 次取均值，计时前冲刷 L2。",
+             fontsize=10, color="#495975")
+    fig.text(.05, .028, "R15 / 理论性能 = 理论耗时 ÷ R15 实测耗时。同一算例的性能与耗时成反比。",
              fontsize=10, color="#495975")
     fig.savefig(OUTPUT / "fa4-pr3109-vs-r15.png", dpi=170)
     plt.close(fig)

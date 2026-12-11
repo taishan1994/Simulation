@@ -8,6 +8,8 @@
 
 ![FA4 PR #3109、R15 实测和 Roofline 耗时](fa4/fa4-pr3109-vs-r15.png)
 
+图右侧同时列出 R15 相对 PR #3109 的加速倍数和达到理论性能的百分比。对同一个算例，性能与耗时成反比，因此理论性能百分比为 `理论耗时 ÷ R15 实测耗时 × 100%`。CSV 的 `r15_of_theory_pct` 使用主图的理论耗时。
+
 [计算脚本](fa4/compare.py) · [明细 CSV](fa4/fa4-pr3109-vs-r15.csv) · [10 个算例的复跑输入](fa4/inputs) · [原始归档验收和哈希](fa4/inputs/acceptance.json)
 
 ## Qwen4-35B-A3B
