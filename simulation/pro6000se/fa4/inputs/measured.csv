@@ -1,0 +1,11 @@
+phase,id,baseline_mean_us,candidate_mean_us,matched_clock_samples,output_match,lse_match
+prefill,bfloat16-d64-mha-s512-global,269.1584050655365,268.65920424461365,5,True,True
+prefill,bfloat16-d96-mha-s2048-local1024,386.66879534721375,295.4047977924347,5,True,True
+prefill,bfloat16-d128-gqa-s2048-global,802.892792224884,775.7248044013977,5,True,True
+prefill,bfloat16-d128-gqa-s8192-causal,1468.3776140213013,1443.1552171707153,5,True,True
+prefill,bfloat16-d256-gqa-s8192-local1024,477.9967963695526,460.05120277404785,5,True,True
+decode,bf16-d64-h32-hk8-b1-dense-uniform512,57.83040001988411,19.558399729430676,5,True,True
+decode,bf16-d64-h32-hk8-b8-dense-uniform4096,100.55679976940155,91.05920046567917,5,True,True
+decode,bf16-d128-h16-hk4-b32-dense-uniform32768,1476.4543771743774,1475.2127885818481,5,True,True
+decode,bf16-d128-h16-hk4-b32-paged256-one_long_short128,99.62240010499954,93.43359917402267,5,True,True
+decode,bf16-d256-h8-hk2-b128-paged256-one_long_short128,636.9856119155884,117.1520009636879,5,True,True

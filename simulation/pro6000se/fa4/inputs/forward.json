@@ -1,0 +1,59 @@
+{
+  "cases": [
+    {
+      "batch": 32,
+      "h": 32,
+      "hk": 32,
+      "d": 64,
+      "dtype": "bfloat16",
+      "id": "bfloat16-d64-mha-s512-global",
+      "length": 512,
+      "left": null,
+      "causal": false
+    },
+    {
+      "batch": 8,
+      "h": 16,
+      "hk": 16,
+      "d": 96,
+      "dtype": "bfloat16",
+      "id": "bfloat16-d96-mha-s2048-local1024",
+      "length": 2048,
+      "left": 1024,
+      "causal": false
+    },
+    {
+      "batch": 8,
+      "h": 16,
+      "hk": 4,
+      "d": 128,
+      "dtype": "bfloat16",
+      "id": "bfloat16-d128-gqa-s2048-global",
+      "length": 2048,
+      "left": null,
+      "causal": false
+    },
+    {
+      "batch": 2,
+      "h": 16,
+      "hk": 4,
+      "d": 128,
+      "dtype": "bfloat16",
+      "id": "bfloat16-d128-gqa-s8192-causal",
+      "length": 8192,
+      "left": null,
+      "causal": true
+    },
+    {
+      "batch": 2,
+      "h": 8,
+      "hk": 2,
+      "d": 256,
+      "dtype": "bfloat16",
+      "id": "bfloat16-d256-gqa-s8192-local1024",
+      "length": 8192,
+      "left": 1024,
+      "causal": false
+    }
+  ]
+}

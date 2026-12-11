@@ -1,0 +1,10 @@
+{
+  "candidate": {
+    "prefill": {
+      "input_tok_s": 36244.35776592099
+    },
+    "decode": {
+      "output_tok_s": 2461.6794079576016
+    }
+  }
+}

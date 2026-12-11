@@ -1,0 +1,45 @@
+{
+  "baseline_commit": "064643897f27c3d7b2058743d9e4dbdbf0d66325",
+  "candidate": "R15",
+  "csv_sha256": "846242c9c9819e9d8bfc81357975bd5a7e8e4aedac11b2189d357a5622fa8cb4",
+  "requested_sm_lock_mhz": 2430,
+  "verified_sm_mhz": 2422,
+  "verified_memory_mhz": 12481,
+  "timed_samples_per_case_per_arm": 5,
+  "clock_rejections": 30,
+  "phases": {
+    "prefill": {
+      "count": 165,
+      "geomean_speedup": 1.0406134663567768,
+      "faster_cases": 149,
+      "bitwise_output_cases": 161,
+      "bitwise_lse_cases": 161,
+      "max_abs_output_difference": 0.0078125,
+      "max_abs_lse_difference": 9.5367431640625e-07,
+      "highest_speedup": {
+        "id": "bfloat16-d96-mha-s2048-local1024",
+        "speedup": 1.308945549418278,
+        "baseline_mean_us": 386.66879534721375,
+        "candidate_mean_us": 295.4047977924347
+      }
+    },
+    "decode": {
+      "count": 120,
+      "geomean_speedup": 1.2099871172597685,
+      "faster_cases": 110,
+      "bitwise_output_cases": 46,
+      "bitwise_lse_cases": 46,
+      "max_abs_output_difference": 0.001953125,
+      "max_abs_lse_difference": 4.76837158203125e-06,
+      "highest_speedup": {
+        "id": "bf16-d256-h8-hk2-b128-paged256-one_long_short128",
+        "speedup": 5.437257636880028,
+        "baseline_mean_us": 636.9856119155884,
+        "candidate_mean_us": 117.1520009636879
+      }
+    }
+  },
+  "phase_balanced_speedup": 1.1221091249690163,
+  "target_speedup": 1.2,
+  "target_met": false
+}

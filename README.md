@@ -1,4 +1,14 @@
-# Kimi K3.1 Pro 在 B300 上的 AgentX 推理仿真
+# GPU 推理性能建模与仿真
+
+## RTX PRO 6000 Blackwell SE 理论计算与实测
+
+| 项目 | 对照 | 产物 |
+| --- | --- | --- |
+| FlashAttention 4 PR #3109 | 单卡 BF16，5 个 Prefill、5 个 Decode 算例。对比 PR 实测、R15 实测和算子 Roofline | [计算说明与图](simulation/pro6000se/README.md#flashattention-4-pr-3109) · [CSV](simulation/pro6000se/fa4/fa4-pr3109-vs-r15.csv) |
+| Qwen4-35B-A3B | 单卡 FP8，固定 8K 与 LIL。对比 R0、R41 和服务吞吐理论估算 | [计算说明与图](simulation/pro6000se/README.md#qwen4-35b-a3b) · [CSV](simulation/pro6000se/qwen4/qwen4-sol-vs-r41.csv) |
+| DeepSeek V4.1 Flash | TP4，固定 8K 与 LIL。对比 Baseline、融合版和 AISim 原生 AR 理论 | [计算说明与图](simulation/pro6000se/README.md#deepseek-v41-flash) · [CSV](simulation/pro6000se/deepseek-v41/dsv41-tp4-baseline-vs-fusion.csv) |
+
+## Kimi K3.1 Pro 在 B300 上的 AgentX 推理仿真
 
 使用固定版本的 AISimulate 算子级模型与闭环 AgentX 回放，在 CPU 上估算 Kimi K3.1 Pro 的吞吐、交互速度和 SLA 边界。
 
